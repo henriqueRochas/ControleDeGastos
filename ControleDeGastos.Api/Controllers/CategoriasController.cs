@@ -3,6 +3,7 @@ using ControleDeGastos.Api.Data;
 using ControleDeGastos.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ControleDeGastos.Api.Service;
 
 namespace ControleDeGastos.Api.Controllers
 {
@@ -10,11 +11,11 @@ namespace ControleDeGastos.Api.Controllers
     [ApiController]
     public class CategoriasController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly CategoriaService _categoriaService;
 
-        public CategoriasController(AppDbContext context)
+        public CategoriasController(CategoriaService categoriaService)
         {
-            _context = context;
+            _categoriaService = categoriaService;
         }
 
         [HttpGet]

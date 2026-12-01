@@ -1,5 +1,7 @@
 using ControleDeGastos.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using ControleDeGastos.Api.Services;
+using ControleDeGastos.Api.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +11,9 @@ builder.Services.AddControllers();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite("Data Source=gastos.db"));
+
+builder.Services.AddScoped<DespesaService>();
+builder.Services.AddScoped<CategoriaService>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi(options =>

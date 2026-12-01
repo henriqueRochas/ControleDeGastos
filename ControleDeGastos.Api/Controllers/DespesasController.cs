@@ -1,37 +1,87 @@
-﻿using ControleDeGastos.Api.Controllers;
-using ControleDeGastos.Api.Data;
-using ControleDeGastos.Api.Models;
+﻿using ControleDeGastos.Api.DTOs;
+using ControleDeGastos.Api.Services;
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
-namespace ControleDeGastos.Api.Controllers
+namespace ControleDeGastos.Api.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class DespesasController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class DespesasController : ControllerBase
+    private readonly DespesaService _despesaService;
+
+    // Sem "new"! O .NET injeta o Service pronto (já com o AppDbContext dentro)
+    public DespesasController(DespesaService despesaService)
     {
-        private readonly AppDbContext _context;
+        _despesaService = despesaService;
+    }
 
-        public DespesasController(AppDbContext context)
+    [HttpGet]
+    public async Task<IActionResult> BuscarDespesas()
+    {
+        var despesas = await _despesaService.ListarTodasAsync();
+        return Ok(despesas);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult> BuscarPorId(int id)
+    {
+        var buscarDespesasId = await _despesaService.BuscarPorIdAsync(id);
+
+        if(buscarDespesasId == null)
         {
-            _context = context;
+            return NotFound(new { erro = "Despesa não encontrada." });
         }
 
-        [HttpGet]
-        public async Task<IActionResult> BuscarDespesas()
-        { 
-            var despesas = await _context.Despesas.ToListAsync();
+        return Ok(buscarDespesasId);
+    }
 
-            return Ok(despesas);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> AdicionarDespesas(Despesa novaDespesa)
+    [HttpPost]
+    public async Task<IActionResult> AdicionarDespesas(CriarDespesaDto dto)
+    {
+        try
         {
-             _context.Despesas.Add(novaDespesa);
-            await _context.SaveChangesAsync();
-
-            return Created(string.Empty, novaDespesa);
+            var despesaCriada = await _despesaService.CriarAsync(dto);
+            return Created(string.Empty, despesaCriada);
         }
-    } 
+        catch (ArgumentException ex)
+        {
+            // Status 400 (Bad Request): devolve a mensagem de erro clara para quem chamou
+            return BadRequest(new { erro = ex.Message });
+        }
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> AtualizarDespesa(int id, CriarDespesaDto dto)
+    {
+        try
+        {
+            var despesaAtualizada = await _despesaService.AtualizarAsync(id, dto);
+
+            if(despesaAtualizada == null)
+            {
+                return NotFound(new { erro = "Despesa não encontrada." });
+            }
+
+            return Ok(despesaAtualizada);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { erro = ex.Message });
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeletarDespesa(int id)
+    {
+        var buscarDespesaPorId = _despesaService.DeletarAsync(id);
+
+        if(buscarDespesaPorId == null)
+        {
+            return NotFound(new { erro = "Despesa não encontrada." });
+        }
+
+        return NoContent();
+    }
 }

@@ -3,7 +3,7 @@ using ControleDeGastos.Api.DTOs;
 using ControleDeGastos.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace ControleDeGastos.Api.Service
+namespace ControleDeGastos.Api.Services
 {
     public class CategoriaService
     {
@@ -64,8 +64,56 @@ namespace ControleDeGastos.Api.Service
 
             return new CategoriaRespostaDto
             {
+                Id = novaCategoria.Id,
                 Nome = novaCategoria.Nome
             };
+        }
+
+        public async Task<CategoriaRespostaDto?> AtualizarAsync(int id, CriarCategoriaDto dto)
+        {
+            var buscarCategoriaId = await _context.Categorias.FindAsync(id);
+
+            if(buscarCategoriaId == null)
+            {
+                return null;
+            }
+
+            if (string.IsNullOrWhiteSpace(dto.Nome))
+            {
+                throw new ArgumentException("O nome da categoria é obrigatório.");
+            }
+
+            buscarCategoriaId.Nome = dto.Nome;
+
+            await _context.SaveChangesAsync();
+
+            return new CategoriaRespostaDto
+            {
+                Id = buscarCategoriaId.Id,
+                Nome = buscarCategoriaId.Nome
+            };
+        }
+
+        public async Task<bool> DeletarAsync(int id)
+        {
+            var buscarPorId = await _context.Categorias.FindAsync(id);
+
+            if(buscarPorId == null)
+            {
+                return false;
+            }
+
+            var temDespesas = await _context.Despesas.AnyAsync(d => d.CategoriaId == id); // VERIFICA SE TEM ALGUMA DESPESA
+
+            if(temDespesas == true)
+            {
+                throw new ArgumentException("Não é possível excluir uma categoria que possui despesas vinculadas.");
+            }
+
+            _context.Remove(buscarPorId);
+            await _context.SaveChangesAsync();
+
+            return true;
         }
     }
 }

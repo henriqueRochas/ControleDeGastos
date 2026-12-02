@@ -1,7 +1,6 @@
 using ControleDeGastos.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using ControleDeGastos.Api.Services;
-using ControleDeGastos.Api.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 

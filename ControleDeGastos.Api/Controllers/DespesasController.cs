@@ -20,12 +20,12 @@ public class DespesasController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> BuscarDespesas()
     {
-        var despesas = await _despesaService.ListarTodasAsync();
-        return Ok(despesas);
+        var listarDespesas = await _despesaService.ListarTodasAsync();
+        return Ok(listarDespesas);
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult> BuscarPorId(int id)
+    public async Task<IActionResult> BuscarPorId(int id)
     {
         var buscarDespesasId = await _despesaService.BuscarPorIdAsync(id);
 
@@ -75,9 +75,9 @@ public class DespesasController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeletarDespesa(int id)
     {
-        var buscarDespesaPorId = _despesaService.DeletarAsync(id);
+        var buscarDespesaId = await _despesaService.DeletarAsync(id);
 
-        if(buscarDespesaPorId == null)
+        if(buscarDespesaId == false)
         {
             return NotFound(new { erro = "Despesa não encontrada." });
         }

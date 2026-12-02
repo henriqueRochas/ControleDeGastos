@@ -1,9 +1,6 @@
-﻿using ControleDeGastos.Api.Controllers;
-using ControleDeGastos.Api.Data;
-using ControleDeGastos.Api.Models;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ControleDeGastos.Api.Service;
+﻿using Microsoft.AspNetCore.Mvc;
+using ControleDeGastos.Api.Services;
+using ControleDeGastos.Api.DTOs;
 
 namespace ControleDeGastos.Api.Controllers
 {
@@ -21,46 +18,76 @@ namespace ControleDeGastos.Api.Controllers
         [HttpGet]
         public async Task<IActionResult> Listar()
         {
-            var categorias = await _context.Categorias.ToListAsync();
-            return Ok(categorias);
+            var listarCategorias = await _categoriaService.ListarTodasAsync();
+            return Ok(listarCategorias);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> BuscarPorId(int id)
         {
-            var categoria = await _context.Categorias.FindAsync(id);
+            var buscarCategoriaId = await _categoriaService.BuscarPorIdAsync(id);
 
-            if(categoria == null)
+            if(buscarCategoriaId == null)
             {
                 return NotFound();
             }
 
-            return Ok(categoria);
+            return Ok(buscarCategoriaId);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Criar(Categoria novaCategoria)
+        public async Task<IActionResult> Criar(CriarCategoriaDto dto)
         {
-            _context.Categorias.Add(novaCategoria);
-            await _context.SaveChangesAsync();
+            try
+            {
+                var criarCategoria = await _categoriaService.CriarAsync(dto);
+                return Created(string.Empty, criarCategoria);
+            }
+            catch(ArgumentException ex)
+            {
+                return BadRequest(new { erro = ex.Message });
+            }
+           
+        }
 
-            return Created(string.Empty, novaCategoria);
+        [HttpPut("{id}")]
+        public async Task<IActionResult> AtualizarCategoria(int id, CriarCategoriaDto dto)
+        {
+            try
+            {
+                var atualizarCategoria = await _categoriaService.AtualizarAsync(id, dto);
+
+                if(atualizarCategoria == null)
+                {
+                   return NotFound(new { erro = "Categoria não encontrada" });
+                }
+
+                return Ok(atualizarCategoria);
+            }
+            catch(ArgumentException ex)
+            {
+                return BadRequest(new { erro = ex.Message });
+            }
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> Deletar(int id)
         {
-            var categoria = await _context.Categorias.FindAsync(id);
-
-            if (categoria == null)
+            try
             {
-                return NotFound();
+                var buscarCategoriaId = await _categoriaService.DeletarAsync(id);
+
+                if(buscarCategoriaId == false)
+                {
+                    return NotFound(new { erro = "Categoria não encontrada" });
+                }
+
+                return NoContent();
             }
-
-            _context.Categorias.Remove(categoria);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
+            catch(ArgumentException ex)
+            {
+                return BadRequest(new {erro = ex.Message});
+            }
         }
     }
 }

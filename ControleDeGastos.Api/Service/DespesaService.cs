@@ -150,7 +150,7 @@ namespace ControleDeGastos.Api.Services
             }
 
             _context.Despesas.Remove(buscarPorId);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             return true;
         }

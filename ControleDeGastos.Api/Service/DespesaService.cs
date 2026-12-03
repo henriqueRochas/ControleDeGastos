@@ -16,24 +16,88 @@ namespace ControleDeGastos.Api.Services
             _context = context;
         }
 
-        public async Task<List<DespesaRespostaDto>> ListarTodasAsync()
+        public async Task<List<DespesaRespostaDto>> ListarTodasAsync(int? categoriaId,int? mes, int? ano, string? descricao)
         {
-            var despesas = await _context.Despesas.ToListAsync();
+            var query = _context.Despesas
+                .Include(d => d.Categoria)
+                .AsQueryable();
+
+            if(categoriaId != null)
+            {
+                query = query.Where(d => d.CategoriaId == categoriaId);
+            }
+
+            if(mes != null)
+            {
+                query = query.Where(d => d.Data.Month == mes);
+            }
+
+            if(ano != null)
+            {
+                query = query.Where(d => d.Data.Year == ano);
+            }
+
+            if (string.IsNullOrWhiteSpace(descricao))
+            {
+                query = query.Where(d => d.Descricao.Contains(descricao));
+            }
+
+            query = query.OrderByDescending(d => d.Data);
+
+            var despesas = await query.ToListAsync(); // EXECUTA A CONSULTA MONTADA NO SQLITE
             var resultado = new List<DespesaRespostaDto>();
 
             foreach (var despesa in despesas)
             {
+                string nomeCategoria = string.Empty;
+
+                if(despesa.Categoria != null)
+                {
+                    nomeCategoria = despesa.Categoria.Nome;
+                }
+
+                // Monta o DTO
                 resultado.Add(new DespesaRespostaDto
                 {
                     Id = despesa.Id,
                     Descricao = despesa.Descricao,
                     Valor = despesa.Valor,
                     Data = despesa.Data,
-                    CategoriaId = despesa.CategoriaId
+                    CategoriaId = despesa.CategoriaId,
+                    CategoriaNome = nomeCategoria
                 });
             }
 
             return resultado;
+        }
+
+        public async Task<DespesaRespostaDto?> BuscarPorIdAsync(int id)
+        {
+            var despesa = await _context.Despesas
+                .Include(d => d.Categoria)
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (despesa == null)
+            {
+                return null;
+            }
+
+            string nomeCategoria = string.Empty;
+
+            if(despesa.Categoria != null)
+            {
+                nomeCategoria = despesa.Categoria.Nome;
+            }
+
+            return new DespesaRespostaDto
+            {
+                Id = despesa.Id,
+                Descricao = despesa.Descricao,
+                Valor = despesa.Valor,
+                Data = despesa.Data,
+                CategoriaId = despesa.CategoriaId,
+                CategoriaNome= nomeCategoria
+            };
         }
 
         public async Task<DespesaRespostaDto> CriarAsync(CriarDespesaDto dto)
@@ -63,7 +127,7 @@ namespace ControleDeGastos.Api.Services
                 Descricao = dto.Descricao,
                 Valor = dto.Valor,
                 Data = dto.Data,
-                CategoriaId = dto.CategoriaId
+                CategoriaId = dto.CategoriaId,
             };
 
             _context.Despesas.Add(novaDespesa);
@@ -75,7 +139,8 @@ namespace ControleDeGastos.Api.Services
                 Descricao = novaDespesa.Descricao,
                 Valor = novaDespesa.Valor,
                 Data = novaDespesa.Data,
-                CategoriaId = novaDespesa.CategoriaId
+                CategoriaId = novaDespesa.CategoriaId,
+                CategoriaNome = categoria.Nome
             };
         }
 
@@ -117,27 +182,9 @@ namespace ControleDeGastos.Api.Services
                 Descricao = despesaExistente.Descricao,
                 Valor = despesaExistente.Valor,
                 Data = despesaExistente.Data,
-                CategoriaId = despesaExistente.CategoriaId
+                CategoriaId = despesaExistente.CategoriaId,
+                CategoriaNome = categoria.Nome
             };
-        }
-
-        public async Task<DespesaRespostaDto?> BuscarPorIdAsync(int id)
-        {
-            var buscarPorId = await _context.Despesas.FindAsync(id);
-
-            if(buscarPorId == null)
-            {
-                return null;
-            }
-
-            return new DespesaRespostaDto
-            {
-                Id = buscarPorId.Id,
-                Descricao = buscarPorId.Descricao,
-                Valor = buscarPorId.Valor,
-                Data = buscarPorId.Data,
-                CategoriaId = buscarPorId.CategoriaId
-            }; 
         }
 
         public async Task<bool> DeletarAsync(int id)
@@ -153,6 +200,78 @@ namespace ControleDeGastos.Api.Services
             await _context.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<ResumoDespesasDto> ObterResumoAsync(int? mes, int? ano)
+        {
+            var query = _context.Despesas
+                .Include(d => d.Categoria)
+                .AsQueryable();
+
+            if (mes != null)
+            {
+                query = query.Where(d => d.Data.Month == mes);
+            }
+
+            if(ano != null)
+            {
+                query = query.Where(d => d.Data.Year == ano);
+            }
+
+            var despesas = await query.ToArrayAsync();
+
+            decimal totalGeral = despesas.Sum(d => d.Valor);
+            int quantidade = despesas.Count();
+
+            var gruposPorCategoria = despesas.GroupBy(d => d.CategoriaId);
+            var listaPorCategoria = new List<ResumoCategoriaDto>();
+
+            foreach(var grupo in gruposPorCategoria)
+            {
+                var primeiraDespesa = grupo.First();
+                string nomeCategoria = string.Empty;
+
+                if(primeiraDespesa.Categoria != null)
+                {
+                    nomeCategoria = primeiraDespesa.Categoria.Nome;
+                }
+
+                decimal totalDaCategoria = grupo.Sum(d => d.Valor);
+                int TotalDeDespesasPorCategoria = grupo.Count();
+
+                listaPorCategoria.Add(new ResumoCategoriaDto
+                {
+                    CategoriaId = grupo.Key,
+                    CategoriaNome = nomeCategoria,
+                    Total = totalDaCategoria,
+                    QuantidadeDespesas = TotalDeDespesasPorCategoria
+                });     
+            }
+
+            listaPorCategoria = listaPorCategoria.OrderByDescending(c => c.Total).ToList();
+            return new ResumoDespesasDto
+            {
+                TotalGeral = totalGeral,
+                QuantidadeDespesas = quantidade,
+                PorCategoria = listaPorCategoria
+            };
+        }
+
+        public async Task<ResumoAnualDto> ObterResumoAnualAsync(int ano)
+        {
+            var despesasAnuais = _context.Despesas.Where(d => d.Data.Year == ano);
+
+            var totalAnual = despesasAnuais.Sum(d => d.Valor);
+
+            var gruposPorMes = despesasAnuais.GroupBy(d => d.Data.Month);
+
+            foreach(var grupo in gruposPorMes)
+            {
+                var totalDoMes = grupo.Sum(d => d.Valor);
+                var quantidadeDoMes = grupo.Count();
+
+
+            }
         }
     }
 }

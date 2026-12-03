@@ -18,10 +18,10 @@ public class DespesasController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> BuscarDespesas()
+    public async Task<IActionResult> BuscarDespesas(int? categoriaId, int? mes, int? ano, string? descricao)
     {
-        var listarDespesas = await _despesaService.ListarTodasAsync();
-        return Ok(listarDespesas);
+        var despesas = await _despesaService.ListarTodasAsync(categoriaId, mes, ano, descricao);
+        return Ok(despesas);
     }
 
     [HttpGet("{id}")]
@@ -35,6 +35,13 @@ public class DespesasController : ControllerBase
         }
 
         return Ok(buscarDespesasId);
+    }
+
+    [HttpGet("resumo")]
+    public async Task<IActionResult> ObterResumo(int? mes, int? ano)
+    {
+        var resumo = await _despesaService.ObterResumoAsync(mes, ano);
+        return Ok(resumo);
     }
 
     [HttpPost]

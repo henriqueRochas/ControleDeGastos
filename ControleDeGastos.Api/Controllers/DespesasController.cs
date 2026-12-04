@@ -44,6 +44,13 @@ public class DespesasController : ControllerBase
         return Ok(resumo);
     }
 
+    [HttpGet("resumo-anual")]
+    public async Task<IActionResult> ObterResumoAnual(int ano)
+    {
+        var resumoAnual = await _despesaService.ObterResumoAnualAsync(ano);
+        return Ok(resumoAnual);
+    }
+
     [HttpPost]
     public async Task<IActionResult> AdicionarDespesas(CriarDespesaDto dto)
     {

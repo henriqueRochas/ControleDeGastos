@@ -37,7 +37,7 @@ namespace ControleDeGastos.Api.Services
                 query = query.Where(d => d.Data.Year == ano);
             }
 
-            if (string.IsNullOrWhiteSpace(descricao))
+            if (!string.IsNullOrWhiteSpace(descricao))
             {
                 query = query.Where(d => d.Descricao.Contains(descricao));
             }
@@ -218,7 +218,7 @@ namespace ControleDeGastos.Api.Services
                 query = query.Where(d => d.Data.Year == ano);
             }
 
-            var despesas = await query.ToArrayAsync();
+            var despesas = await query.ToListAsync();
 
             decimal totalGeral = despesas.Sum(d => d.Valor);
             int quantidade = despesas.Count();
@@ -259,19 +259,36 @@ namespace ControleDeGastos.Api.Services
 
         public async Task<ResumoAnualDto> ObterResumoAnualAsync(int ano)
         {
-            var despesasAnuais = _context.Despesas.Where(d => d.Data.Year == ano);
+            var despesasAnuais = await _context.Despesas.Where(d => d.Data.Year == ano).ToListAsync();
 
             var totalAnual = despesasAnuais.Sum(d => d.Valor);
 
             var gruposPorMes = despesasAnuais.GroupBy(d => d.Data.Month);
 
+            var listaPorMes = new List<ResumoMesDto>();
+
             foreach(var grupo in gruposPorMes)
             {
                 var totalDoMes = grupo.Sum(d => d.Valor);
-                var quantidadeDoMes = grupo.Count();
+                int quantidadeDoMes = grupo.Count();
 
 
+                listaPorMes.Add(new ResumoMesDto
+                {
+                    Mes = grupo.Key,
+                    Total = totalDoMes,
+                    QuantidadeDespesas = quantidadeDoMes
+                });
+
+                listaPorMes = listaPorMes.OrderByDescending(d => d.Mes).ToList();
             }
+
+            return new ResumoAnualDto
+            {
+                Ano = ano,
+                TotalAno = totalAnual,
+                PorMes = listaPorMes
+            };
         }
     }
 }

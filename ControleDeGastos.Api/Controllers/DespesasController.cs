@@ -18,9 +18,9 @@ public class DespesasController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> BuscarDespesas(int? categoriaId, int? mes, int? ano, string? descricao)
+    public async Task<IActionResult> BuscarDespesas(int? categoriaId, int? mes, int? ano, string? descricao, decimal? valorMin, decimal? valorMax)
     {
-        var despesas = await _despesaService.ListarTodasAsync(categoriaId, mes, ano, descricao);
+        var despesas = await _despesaService.ListarTodasAsync(categoriaId, mes, ano, descricao, valorMin, valorMax);
         return Ok(despesas);
     }
 
@@ -49,6 +49,14 @@ public class DespesasController : ControllerBase
     {
         var resumoAnual = await _despesaService.ObterResumoAnualAsync(ano);
         return Ok(resumoAnual);
+    }
+
+    [HttpGet("totais-por-ano")]
+    public async Task<IActionResult> ObterTotaisPorAno()
+    {
+        var resumoPorAno = await _despesaService.TotaisPorAnoAsync();
+
+        return Ok(resumoPorAno);
     }
 
     [HttpPost]

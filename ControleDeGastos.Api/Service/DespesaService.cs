@@ -16,7 +16,7 @@ namespace ControleDeGastos.Api.Services
             _context = context;
         }
 
-        public async Task<List<DespesaRespostaDto>> ListarTodasAsync(int? categoriaId,int? mes, int? ano, string? descricao)
+        public async Task<List<DespesaRespostaDto>> ListarTodasAsync(int? categoriaId,int? mes, int? ano, string? descricao, decimal? valorMin, decimal? valorMax)
         {
             var query = _context.Despesas
                 .Include(d => d.Categoria)
@@ -42,6 +42,16 @@ namespace ControleDeGastos.Api.Services
                 query = query.Where(d => d.Descricao.Contains(descricao));
             }
 
+            if(valorMin != null)
+            {
+                query = query.Where(d => d.Valor >= valorMin);
+            }
+
+            if (valorMax != null)
+            {
+                query = query.Where(d => d.Valor <= valorMax);
+            }
+
             query = query.OrderByDescending(d => d.Data);
 
             var despesas = await query.ToListAsync(); // EXECUTA A CONSULTA MONTADA NO SQLITE
@@ -64,7 +74,7 @@ namespace ControleDeGastos.Api.Services
                     Valor = despesa.Valor,
                     Data = despesa.Data,
                     CategoriaId = despesa.CategoriaId,
-                    CategoriaNome = nomeCategoria
+                    CategoriaNome = nomeCategoria,
                 });
             }
 
@@ -280,15 +290,43 @@ namespace ControleDeGastos.Api.Services
                     QuantidadeDespesas = quantidadeDoMes
                 });
 
-                listaPorMes = listaPorMes.OrderByDescending(d => d.Mes).ToList();
             }
 
+            listaPorMes = listaPorMes.OrderByDescending(d => d.Mes).ToList();
             return new ResumoAnualDto
             {
                 Ano = ano,
                 TotalAno = totalAnual,
                 PorMes = listaPorMes
             };
+        }
+
+        public async Task<List<ResumoTotaisPorAnoDto>> TotaisPorAnoAsync()
+        {
+            var despesa = await _context.Despesas.ToListAsync();
+
+            var totalAnual = despesa.Sum(d => d.Valor);
+
+            var grupoAno = despesa.GroupBy(d => d.Data.Year);
+
+            var listaPorAno = new List<ResumoTotaisPorAnoDto>();
+
+            foreach(var grupo in grupoAno)
+            {
+                var totalDoAno = grupo.Sum(d => d.Valor);
+                int quantidadeAnual = grupo.Count();
+
+                listaPorAno.Add(new ResumoTotaisPorAnoDto
+                {
+                    Ano = grupo.Key,
+                    Total = totalDoAno,
+                    QuantidadeDespesas = quantidadeAnual,
+                });
+
+            }
+
+            listaPorAno = listaPorAno.OrderByDescending(d => d.Ano).ToList();
+            return listaPorAno;
         }
     }
 }

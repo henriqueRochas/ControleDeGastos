@@ -305,8 +305,6 @@ namespace ControleDeGastos.Api.Services
         {
             var despesa = await _context.Despesas.ToListAsync();
 
-            var totalAnual = despesa.Sum(d => d.Valor);
-
             var grupoAno = despesa.GroupBy(d => d.Data.Year);
 
             var listaPorAno = new List<ResumoTotaisPorAnoDto>();

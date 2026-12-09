@@ -115,5 +115,47 @@ namespace ControleDeGastos.Api.Services
 
             return true;
         }
+
+        public async Task<CategoriaDetalheDto?> DetalhesCategoriaAsync(int id)
+        {
+            var buscarCategoria = await _context.Categorias
+                .Include(d => d.Despesas)
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (buscarCategoria == null)
+            {
+                return null;
+            }
+
+            var totalGasto = buscarCategoria.Despesas.Sum(d => d.Valor);
+            int quantidadeDespesas = buscarCategoria.Despesas.Count();
+
+            var listaDetalhes = new List<DespesaRespostaDto>();
+
+            foreach(var despesa in buscarCategoria.Despesas)
+            {
+                listaDetalhes.Add(new DespesaRespostaDto
+                {
+                    Id = despesa.Id,
+                    Descricao = despesa.Descricao,
+                    Valor = despesa.Valor,
+                    Data = despesa.Data,
+                    CategoriaId = despesa.CategoriaId,
+                    CategoriaNome = buscarCategoria.Nome
+
+                });
+            }
+
+            listaDetalhes = listaDetalhes.OrderByDescending(d => d.Data).ToList();
+
+            return new CategoriaDetalheDto
+            {
+                Id = id,
+                Nome = buscarCategoria.Nome,
+                TotalGasto = totalGasto,
+                QuantidadeDespesas = quantidadeDespesas,
+                Despesas = listaDetalhes
+            };
+        }
     }
 }

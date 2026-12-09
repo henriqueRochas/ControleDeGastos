@@ -35,6 +35,19 @@ namespace ControleDeGastos.Api.Controllers
             return Ok(buscarCategoriaId);
         }
 
+        [HttpGet("{id}/detalhes")]
+        public async Task<IActionResult> ListarDetalhes(int id)
+        {
+            var buscarCategoria = await _categoriaService.DetalhesCategoriaAsync(id);
+
+            if( buscarCategoria == null)
+            {
+                return NotFound(new { erro = "Detalhes não encontrado" });
+            }
+
+            return Ok(buscarCategoria);
+        }
+
         [HttpPost]
         public async Task<IActionResult> Criar(CriarCategoriaDto dto)
         {

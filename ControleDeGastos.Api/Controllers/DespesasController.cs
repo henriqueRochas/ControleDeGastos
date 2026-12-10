@@ -18,9 +18,9 @@ public class DespesasController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> BuscarDespesas(int? categoriaId, int? mes, int? ano, string? descricao, decimal? valorMin, decimal? valorMax)
+    public async Task<IActionResult> BuscarDespesas(int? categoriaId, int? mes, int? ano, string? descricao, decimal? valorMin, decimal? valorMax, int pagina = 1,  int tamanhoPagina = 10)
     {
-        var despesas = await _despesaService.ListarTodasAsync(categoriaId, mes, ano, descricao, valorMin, valorMax);
+        var despesas = await _despesaService.ListarTodasAsync(categoriaId, mes, ano, descricao, valorMin, valorMax, pagina, tamanhoPagina);
         return Ok(despesas);
     }
 

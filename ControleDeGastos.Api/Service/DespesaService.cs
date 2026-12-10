@@ -16,8 +16,23 @@ namespace ControleDeGastos.Api.Services
             _context = context;
         }
 
-        public async Task<List<DespesaRespostaDto>> ListarTodasAsync(int? categoriaId,int? mes, int? ano, string? descricao, decimal? valorMin, decimal? valorMax)
+        public async Task<DespesasPaginadasDto> ListarTodasAsync(int? categoriaId,int? mes, int? ano, string? descricao, decimal? valorMin, decimal? valorMax, int pagina = 1, int tamanhoPagina = 10)
         {
+            if(pagina < 1)
+            {
+                pagina = 1;
+            }
+
+            if(tamanhoPagina < 1)
+            {
+                tamanhoPagina = 10;
+            }
+
+            if(tamanhoPagina > 50)
+            {
+                tamanhoPagina = 50;
+            }
+
             var query = _context.Despesas
                 .Include(d => d.Categoria)
                 .AsQueryable();
@@ -52,9 +67,17 @@ namespace ControleDeGastos.Api.Services
                 query = query.Where(d => d.Valor <= valorMax);
             }
 
-            query = query.OrderByDescending(d => d.Data);
+            int totalItens = await query.CountAsync();
+            int totalPaginas = (int)Math.Ceiling((double)totalItens / tamanhoPagina);
 
-            var despesas = await query.ToListAsync(); // EXECUTA A CONSULTA MONTADA NO SQLITE
+            int pular = (pagina - 1) * tamanhoPagina;
+
+            var despesas = await query
+                .OrderByDescending(d => d.Data)
+                .Skip(pular)
+                .Take(tamanhoPagina)
+                .ToListAsync();
+
             var resultado = new List<DespesaRespostaDto>();
 
             foreach (var despesa in despesas)
@@ -78,7 +101,14 @@ namespace ControleDeGastos.Api.Services
                 });
             }
 
-            return resultado;
+            return new DespesasPaginadasDto
+            {
+                PaginaAtual = pagina,
+                TamanhoPagina = tamanhoPagina,
+                TotalItens = totalItens,
+                TotalPaginas = totalPaginas,
+                Itens = resultado
+            };
         }
 
         public async Task<DespesaRespostaDto?> BuscarPorIdAsync(int id)

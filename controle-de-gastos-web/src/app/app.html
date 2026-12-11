@@ -1,0 +1,14 @@
+<h1>Controle de Gastos</h1>
+<p>Total de despesas encontradas: {{ totalItens() }}</p>
+
+<ul>
+  @for (despesa of despesas(); track despesa.id) {
+  <li>
+    <strong>{{ despesa.descricao }}</strong> —
+    R$ {{ despesa.valor }} —
+    ({{ despesa.categoriaNome }})
+  </li>
+  } @empty {
+  <li>Nenhuma despesa encontrada.</li>
+  }
+</ul>

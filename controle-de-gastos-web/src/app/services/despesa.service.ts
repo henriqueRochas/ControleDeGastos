@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { DespesasPaginadas } from '../models/despesa.model';
 
-@Injectable({
+@Injectable({ //FAZ COM QUE NÃO SEJA NECESSARIO INSERIR A INJEÇÃO NO APPCONFIG E AUTOMATICAMENTE DIZ QUE A CLASSE PODE SER COMPATILHADA COM OUTRAS CLASSES
   providedIn: 'root'
 })
 export class DespesaService {
-  private http = inject(HttpClient);
+  private http = inject(HttpClient); // INJEÇÃO DE DEPENDENCIA DO ANGULAR
   private apiUrl = 'http://localhost:5011/api/Despesas';
 
+  // OBSERVABLE BASICAMENTE SÓ DEVOLVE O PEDIDO "MONTADO" COMO SE SÓ PREPARASSE
   listar(): Observable<DespesasPaginadas> {
     return this.http.get<DespesasPaginadas>(this.apiUrl);
   }

@@ -1,14 +1,26 @@
 <h1>Controle de Gastos</h1>
 <p>Total de despesas encontradas: {{ totalItens() }}</p>
 
-<ul>
-  @for (despesa of despesas(); track despesa.id) {
-  <li>
-    <strong>{{ despesa.descricao }}</strong> —
-    R$ {{ despesa.valor }} —
-    ({{ despesa.categoriaNome }})
-  </li>
-  } @empty {
-  <li>Nenhuma despesa encontrada.</li>
-  }
-</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Data</th>
+      <th>Descrição</th>
+      <th>Categoria</th>
+      <th>Valor</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (despesa of despesas(); track despesa.id) {
+    <tr>
+      <td>{{ despesa.data | date: 'dd/MM/yyyy'}} - </td>
+      <td><strong>{{ despesa.descricao }}</strong> - </td>
+      <td>({{ despesa.categoriaNome }}) - </td>
+      <td>{{ despesa.valor | currency: 'BRL'}}</td>
+    </tr>
+      } @empty {
+      <tr><td colspan="4">Nenhuma despesa encontrada.</td></tr>
+    }
+  </tbody>
+</table>

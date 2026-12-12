@@ -1,10 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DespesaService } from './services/despesa.service'; 
 import { Despesa } from './models/despesa.model';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-root',
-  imports: [],
+  imports: [DatePipe, CurrencyPipe],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

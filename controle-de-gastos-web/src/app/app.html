@@ -8,6 +8,7 @@
       <th>Descrição</th>
       <th>Categoria</th>
       <th>Valor</th>
+      <th>Ações</th>
     </tr>
   </thead>
 
@@ -18,9 +19,30 @@
       <td><strong>{{ despesa.descricao }}</strong> - </td>
       <td>({{ despesa.categoriaNome }}) - </td>
       <td>{{ despesa.valor | currency: 'BRL'}}</td>
+      <td>
+        <button (click)="deletarDespesa(despesa.id)">
+          Excluir
+        </button>
+      </td>
     </tr>
-      } @empty {
-      <tr><td colspan="4">Nenhuma despesa encontrada.</td></tr>
+    } @empty {
+    <tr>
+      <td colspan="5">Nenhuma despesa encontrada.</td>
+    </tr>
     }
   </tbody>
+
+  <!-- Exemplo fictício abaixo da tabela -->
 </table>
+
+<div>
+  <button (click)="paginaAnterior()" [disabled]="paginaAtual() === 1">
+    Anterior
+  </button>
+
+  <span>Página {{ paginaAtual() }} de {{ totalPaginas() }}</span>
+
+  <button (click)="proximaPagina()" [disabled]="paginaAtual() >= totalPaginas()">
+    Próxima
+  </button>
+</div>

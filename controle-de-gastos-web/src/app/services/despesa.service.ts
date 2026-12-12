@@ -11,7 +11,13 @@ export class DespesaService {
   private apiUrl = 'http://localhost:5011/api/Despesas';
 
   // OBSERVABLE BASICAMENTE SÓ DEVOLVE O PEDIDO "MONTADO" COMO SE SÓ PREPARASSE
-  listar(): Observable<DespesasPaginadas> {
-    return this.http.get<DespesasPaginadas>(this.apiUrl);
+  listar(pagina: number, tamanhoPagina: number): Observable<DespesasPaginadas> {
+    const url = `${this.apiUrl}?pagina=${pagina}&tamanhoPagina=${tamanhoPagina}`;
+    return this.http.get<DespesasPaginadas>(url);
+  }
+
+  deletar(id: number): Observable<void> {
+    const url = `${this.apiUrl}/${id}`;
+    return this.http.delete<void>(url);
   }
 }

@@ -13,7 +13,7 @@ export class App implements OnInit {
   private despesaService = inject(DespesaService);
 
   despesas = signal<Despesa[]>([]);
-  totalItenss = signal<number>(0);
+  totalItens = signal<number>(0);
   paginaAtual = signal<number>(1);
   totalPaginas = signal<number>(1);
 

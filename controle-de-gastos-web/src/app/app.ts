@@ -1,24 +1,37 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DespesaService } from './services/despesa.service'; 
-import { Despesa } from './models/despesa.model';
+import { DespesaService } from './services/despesa.service';
+import { CategoriaService } from './services/categoria.service';
+import { Despesa, CriarDespesa } from './models/despesa.model';
+import { Categoria } from './models/categoria.model';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, CurrencyPipe],
+  imports: [DatePipe, CurrencyPipe, FormsModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App implements OnInit {
   private despesaService = inject(DespesaService);
+  private categoriaService = inject(CategoriaService);
 
   despesas = signal<Despesa[]>([]);
   totalItens = signal<number>(0);
   paginaAtual = signal<number>(1);
   totalPaginas = signal<number>(1);
+  categorias = signal<Categoria[]>([]);
+
+  novaDespesa: CriarDespesa = {
+    descricao: '',
+    valor: 0,
+    data: '',
+    categoriaId: 0
+  }
 
   ngOnInit(): void {
     this.carregarDespesas();
+    this.carregarCategorias();
   }
 
   carregarDespesas(): void {
@@ -57,5 +70,34 @@ export class App implements OnInit {
         console.error('Erro ao deletar despesas', erro);
       }
     });
+  }
+
+  carregarCategorias(): void {
+    this.categoriaService.listar().subscribe({
+      next: (resposta) => {
+        this.categorias.set(resposta);
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar categorias', erro);
+      }
+    })
+  }
+
+  salvarDespesa(): void {
+    this.despesaService.criar(this.novaDespesa).subscribe({
+      next: () => {
+        this.novaDespesa = {
+        descricao: '',
+        valor: 0,
+        data: '',
+        categoriaId: 0
+        }
+
+        this.carregarDespesas();
+      },
+      error: (erro) => {
+        console.error('Erro ao salvar despesas', erro);
+      }
+    })
   }
 }

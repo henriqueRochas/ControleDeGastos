@@ -1,6 +1,18 @@
 <h1>Controle de Gastos</h1>
 <p>Total de despesas encontradas: {{ totalItens() }}</p>
 
+<form (ngSubmit)="salvarDespesa()">
+  <input type="text" name="descrocao" [(ngModel)]="novaDespesa.descricao"/>
+  <input type="number" name="valor" [(ngModel)]="novaDespesa.valor"/>
+  <input type="date" name="cdata"[(ngModel)]="novaDespesa.data"/>
+  <select name="categoriaId" [(ngModel)]="novaDespesa.categoriaId">
+    <option [ngValue]="0" disabled>Selecione uma opção</option>
+    @for (categoria of categorias(); track categoria.id) {
+    <option [ngValue]="categoria.id">{{ categoria.nome }}</option>
+    }
+  </select>
+  <button type="submit">Salvar</button>
+</form>
 <table>
   <thead>
     <tr>

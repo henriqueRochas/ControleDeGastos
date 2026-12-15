@@ -14,3 +14,10 @@ export interface DespesasPaginadas {
   totalPaginas: number;
   itens: Despesa[];
 }
+
+export interface CriarDespesa {
+  descricao: string;
+  valor: number;
+  data: string;
+  categoriaId: number;
+}

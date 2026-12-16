@@ -32,13 +32,17 @@ export class App implements OnInit {
     categoriaId: 0
   }
 
+  categoriaFiltro: number | null = null;
+  mesFiltro: number | null = null;
+  anoFiltro: number | null = null;
+  descricaoFiltro: string = '';
   ngOnInit(): void {
     this.carregarDespesas();
     this.carregarCategorias();
   }
 
   carregarDespesas(): void {
-    this.despesaService.listar(this.paginaAtual(), 5).subscribe({
+    this.despesaService.listar(this.paginaAtual(), 5, this.categoriaFiltro, this.mesFiltro, this.anoFiltro, this.descricaoFiltro).subscribe({
       next: (resposta) => {
         this.despesas.set(resposta.itens);
         this.totalItens.set(resposta.totalItens);
@@ -146,5 +150,19 @@ export class App implements OnInit {
       data: '',
       categoriaId: 0
     }
+  }
+
+  filtrar(): void {
+    this.paginaAtual.set(1);
+    this.carregarDespesas();
+  }
+
+  limparFiltros(): void {
+    this.categoriaFiltro = null;
+    this.mesFiltro = null;
+    this.anoFiltro = null;
+    this.descricaoFiltro = '';
+    this.paginaAtual.set(1);
+    this.carregarDespesas();
   }
 }

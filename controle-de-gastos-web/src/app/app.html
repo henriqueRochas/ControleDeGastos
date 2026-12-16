@@ -2,9 +2,9 @@
 <p>Total de despesas encontradas: {{ totalItens() }}</p>
 
 <form (ngSubmit)="salvarDespesa()">
-  <input type="text" name="descrocao" [(ngModel)]="novaDespesa.descricao"/>
+  <input type="text" name="descricao" [(ngModel)]="novaDespesa.descricao"/>
   <input type="number" name="valor" [(ngModel)]="novaDespesa.valor"/>
-  <input type="date" name="cdata"[(ngModel)]="novaDespesa.data"/>
+  <input type="date" name="data" [(ngModel)]="novaDespesa.data"/>
   <select name="categoriaId" [(ngModel)]="novaDespesa.categoriaId">
     <option [ngValue]="0" disabled>Selecione uma opção</option>
     @for (categoria of categorias(); track categoria.id) {
@@ -13,6 +13,15 @@
   </select>
   <button type="submit">Salvar</button>
 </form>
+
+@if(mensagemSucesso() !== ''){
+  <p style="color: green;">{{mensagemSucesso()}}</p>
+}
+
+@if(mensagemErro() !== ''){
+  <p style="color: red;">{{mensagemErro()}}</p>
+}
+
 <table>
   <thead>
     <tr>

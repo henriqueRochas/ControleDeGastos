@@ -21,6 +21,8 @@ export class App implements OnInit {
   paginaAtual = signal<number>(1);
   totalPaginas = signal<number>(1);
   categorias = signal<Categoria[]>([]);
+  mensagemErro = signal<string>('');
+  mensagemSucesso = signal<string>('');
 
   novaDespesa: CriarDespesa = {
     descricao: '',
@@ -84,18 +86,24 @@ export class App implements OnInit {
   }
 
   salvarDespesa(): void {
+    this.mensagemErro.set('');
+    this.mensagemSucesso.set('');
+
     this.despesaService.criar(this.novaDespesa).subscribe({
       next: () => {
         this.novaDespesa = {
         descricao: '',
         valor: 0,
         data: '',
-        categoriaId: 0
+        categoriaId: 0,
         }
+
+        this.mensagemSucesso.set('Despesa cadastrada com sucesso!');
 
         this.carregarDespesas();
       },
       error: (erro) => {
+        this.mensagemErro.set('Não foi possível salvar. Verifique se preencheu todos os campos corretamente.')
         console.error('Erro ao salvar despesas', erro);
       }
     })

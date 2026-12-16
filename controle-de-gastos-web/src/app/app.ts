@@ -23,6 +23,7 @@ export class App implements OnInit {
   categorias = signal<Categoria[]>([]);
   mensagemErro = signal<string>('');
   mensagemSucesso = signal<string>('');
+  idEmEdicao = signal<number | null>(null); // O | É EQUIVALENTE AO NULLABLE(?) DO C#
 
   novaDespesa: CriarDespesa = {
     descricao: '',
@@ -82,30 +83,68 @@ export class App implements OnInit {
       error: (erro) => {
         console.error('Erro ao carregar categorias', erro);
       }
-    })
+    });
   }
 
   salvarDespesa(): void {
     this.mensagemErro.set('');
     this.mensagemSucesso.set('');
+    const id = this.idEmEdicao();
 
-    this.despesaService.criar(this.novaDespesa).subscribe({
-      next: () => {
-        this.novaDespesa = {
-        descricao: '',
-        valor: 0,
-        data: '',
-        categoriaId: 0,
+    if (id !== null) {
+      this.despesaService.atualizar(id, this.novaDespesa).subscribe({
+        next: () => {
+          this.cancelarEdicao();
+          this.mensagemSucesso.set('Despesa atualizada com sucesso!')
+          this.carregarDespesas();
+        },
+        error: (erro) => {
+          this.mensagemErro.set('Despesa não atualizada!');
+          console.error('Erro ao atualizar despesa!', erro)
         }
+      });
+    } else {
+      this.despesaService.criar(this.novaDespesa).subscribe({
+        next: () => {
+          this.novaDespesa = {
+            descricao: '',
+            valor: 0,
+            data: '',
+            categoriaId: 0,
+          }
 
-        this.mensagemSucesso.set('Despesa cadastrada com sucesso!');
+          this.mensagemSucesso.set('Despesa cadastrada com sucesso!');
 
-        this.carregarDespesas();
-      },
-      error: (erro) => {
-        this.mensagemErro.set('Não foi possível salvar. Verifique se preencheu todos os campos corretamente.')
-        console.error('Erro ao salvar despesas', erro);
-      }
-    })
+          this.carregarDespesas();
+        },
+        error: (erro) => {
+          this.mensagemErro.set('Não foi possível salvar. Verifique se preencheu todos os campos corretamente.')
+          console.error('Erro ao salvar despesas', erro);
+        }
+      });
+    }
+  }
+
+  iniciarEdicao(despesa: Despesa): void {
+    this.mensagemSucesso.set('');
+    this.mensagemErro.set('');
+    this.idEmEdicao.set(despesa.id);
+
+    this.novaDespesa =  {
+        descricao: despesa.descricao,
+        valor: despesa.valor,
+        data: despesa.data.substring(0, 10),
+        categoriaId: despesa.categoriaId
+    };
+  }
+
+  cancelarEdicao(): void {
+    this.idEmEdicao.set(null);
+    this.novaDespesa = {
+      descricao: '',
+      valor: 0,
+      data: '',
+      categoriaId: 0
+    }
   }
 }

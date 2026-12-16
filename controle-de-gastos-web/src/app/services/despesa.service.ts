@@ -24,4 +24,9 @@ export class DespesaService {
   criar(novaDespesa: CriarDespesa): Observable<Despesa> {
     return this.http.post<Despesa>(this.apiUrl, novaDespesa);
   }
+
+  atualizar(id: number, despesa: CriarDespesa): Observable<void> {
+    const url = `${this.apiUrl}/${id}`;
+    return this.http.put<void>(url, despesa);
+  }
 }

@@ -2,16 +2,29 @@
 <p>Total de despesas encontradas: {{ totalItens() }}</p>
 
 <form (ngSubmit)="salvarDespesa()">
-  <input type="text" name="descricao" [(ngModel)]="novaDespesa.descricao"/>
-  <input type="number" name="valor" [(ngModel)]="novaDespesa.valor"/>
-  <input type="date" name="data" [(ngModel)]="novaDespesa.data"/>
+  <input type="text" name="descricao" [(ngModel)]="novaDespesa.descricao" />
+  <input type="number" name="valor" [(ngModel)]="novaDespesa.valor" />
+  <input type="date" name="data" [(ngModel)]="novaDespesa.data" />
+
   <select name="categoriaId" [(ngModel)]="novaDespesa.categoriaId">
     <option [ngValue]="0" disabled>Selecione uma opção</option>
     @for (categoria of categorias(); track categoria.id) {
     <option [ngValue]="categoria.id">{{ categoria.nome }}</option>
     }
   </select>
-  <button type="submit">Salvar</button>
+
+  <button type="submit">
+    @if(idEmEdicao() !== null){
+    Atualizar
+    }@else{
+    Salvar
+    }
+  </button>
+
+  @if(idEmEdicao() !== null){
+    <button type="button" (click)="cancelarEdicao()">Cancelar</button>
+  }
+
 </form>
 
 @if(mensagemSucesso() !== ''){
@@ -43,6 +56,9 @@
       <td>
         <button (click)="deletarDespesa(despesa.id)">
           Excluir
+        </button>
+        <button (click)="iniciarEdicao(despesa)">
+          Editar
         </button>
       </td>
     </tr>

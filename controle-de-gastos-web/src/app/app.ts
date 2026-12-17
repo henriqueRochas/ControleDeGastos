@@ -5,6 +5,7 @@ import { Despesa, CriarDespesa } from './models/despesa.model';
 import { Categoria } from './models/categoria.model';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-root',

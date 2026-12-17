@@ -2,6 +2,9 @@
 <header class="cabecalho">
   <h1>Controle de Gastos</h1>
   <p>Total de despesas encontradas: {{ totalItens() }}</p>
+  <nav>
+    <a routerLink="/despesas" routerLinkActive="btn-primaria">Despesas</a>
+  </nav>
 </header>
 <main>
   <form (ngSubmit)="salvarDespesa()" class="formulario">
@@ -102,5 +105,6 @@
       Próxima
     </button>
   </div>
+  <router-outlet/>
 </main>
 

@@ -1,19 +1,26 @@
-import { Component,inject, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { DespesaService } from '../../services/despesa.service';
+import { CategoriaService } from '../../services/categoria.service';
 import { Despesa, CriarDespesa } from '../../models/despesa.model';
+import { Categoria } from '../../models/categoria.model';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-despesas',
-  imports: [],
+  imports: [CurrencyPipe, DatePipe, FormsModule],
   templateUrl: './despesas.html',
   styleUrl: './despesas.css',
 })
 export class Despesas implements OnInit {
   private despesaService = inject(DespesaService);
+  private categoriaService = inject(CategoriaService);
+
   despesas = signal<Despesa[]>([]);
   totalItens = signal<number>(0);
   paginaAtual = signal<number>(1);
   totalPaginas = signal<number>(1);
+  categorias = signal<Categoria[]>([]);
   mensagemErro = signal<string>('');
   mensagemSucesso = signal<string>('');
   idEmEdicao = signal<number | null>(null); // O | É EQUIVALENTE AO NULLABLE(?) DO C#
@@ -31,6 +38,7 @@ export class Despesas implements OnInit {
   descricaoFiltro: string = '';
   ngOnInit(): void {
     this.carregarDespesas();
+    this.carregarCategorias();
   }
 
   carregarDespesas(): void {
@@ -38,11 +46,26 @@ export class Despesas implements OnInit {
       next: (resposta) => {
         this.despesas.set(resposta.itens);
         this.totalItens.set(resposta.totalItens);
+        this.totalPaginas.set(resposta.totalPaginas);
       },
       error: (erro) => {
         console.error('Erro ao buscar despesas: ', erro);
       }
     });
+  }
+
+  paginaAnterior(): void {
+    if (this.paginaAtual() > 1) {
+      this.paginaAtual.set(this.paginaAtual() - 1);
+      this.carregarDespesas();
+    }
+  }
+
+  proximaPagina(): void {
+    if (this.paginaAtual() < this.totalPaginas()) {
+      this.paginaAtual.set(this.paginaAtual() + 1);
+      this.carregarDespesas();
+    }
   }
 
   deletarDespesa(id: number): void {
@@ -52,6 +75,17 @@ export class Despesas implements OnInit {
       },
       error: (erro) => {
         console.error('Erro ao deletar despesas', erro);
+      }
+    });
+  }
+
+  carregarCategorias(): void {
+    this.categoriaService.listar().subscribe({
+      next: (resposta) => {
+        this.categorias.set(resposta);
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar categorias', erro);
       }
     });
   }
@@ -95,6 +129,19 @@ export class Despesas implements OnInit {
     }
   }
 
+  iniciarEdicao(despesa: Despesa): void {
+    this.mensagemSucesso.set('');
+    this.mensagemErro.set('');
+    this.idEmEdicao.set(despesa.id);
+
+    this.novaDespesa = {
+      descricao: despesa.descricao,
+      valor: despesa.valor,
+      data: despesa.data.substring(0, 10),
+      categoriaId: despesa.categoriaId
+    };
+  }
+
   cancelarEdicao(): void {
     this.idEmEdicao.set(null);
     this.novaDespesa = {
@@ -104,6 +151,7 @@ export class Despesas implements OnInit {
       categoriaId: 0
     }
   }
+
   filtrar(): void {
     this.paginaAtual.set(1);
     this.carregarDespesas();

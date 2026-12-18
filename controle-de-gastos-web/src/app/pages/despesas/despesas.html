@@ -1,1 +1,101 @@
-<p>CONSEGUI</p>
+<section>
+  <p class="contador-despesas">Total de despesas encontradas: {{ totalItens() }}</p>
+  <form (ngSubmit)="salvarDespesa()" class="formulario">
+    <h4>Cadastro de despesas</h4>
+    <input type="text" name="descricao" placeholder="Descrição" [(ngModel)]="novaDespesa.descricao" />
+    <input type="number" name="valor" placeholder="Valor" [(ngModel)]="novaDespesa.valor" />
+    <input type="date" name="data" [(ngModel)]="novaDespesa.data" />
+
+    <select name="categoriaId" [(ngModel)]="novaDespesa.categoriaId">
+      <option [ngValue]="0" disabled>Selecione uma opção</option>
+      @for (categoria of categorias(); track categoria.id) {
+      <option [ngValue]="categoria.id">{{ categoria.nome }}</option>
+      }
+    </select>
+
+    <button type="submit" class="btn-primario">
+      @if(idEmEdicao() !== null){
+      Atualizar
+      }@else{
+      Salvar
+      }
+    </button>
+
+    @if(idEmEdicao() !== null){
+    <button type="button" (click)="cancelarEdicao()">Cancelar</button>
+    }
+  </form>
+
+  <div class="mensagens">
+    @if(mensagemSucesso() !== ''){
+    <p class="mensagem-sucesso">{{mensagemSucesso()}}</p>
+    }
+
+    @if(mensagemErro() !== ''){
+    <p class="mensagem-erro">{{mensagemErro()}}</p>
+    }
+  </div>
+
+  <div class="filtros">
+    <h4>Filtros</h4>
+    <select name="categoriaFiltro" [(ngModel)]="categoriaFiltro">
+      <option [ngValue]="null">Todas as categorias</option>
+      @for(categoria of categorias(); track categoria.id){
+      <option [ngValue]="categoria.id">{{ categoria.nome }}</option>
+      }
+    </select>
+    <input type="number" name="mesFiltro" placeholder="Mês" [(ngModel)]="mesFiltro" />
+    <input type="number" name="anoFiltro" placeholder="Ano" [(ngModel)]="anoFiltro" />
+    <input type="text" name="descricaoFiltro" placeholder="Descrição" [(ngModel)]="descricaoFiltro" />
+
+    <button (click)="filtrar()" class="btn-primario">Filtrar</button>
+    <button (click)="limparFiltros()" class="btn-primario">Limpar Filtros</button>
+  </div>
+
+  <table class="tabela">
+    <thead class="cabecalho-tabela">
+      <tr>
+        <th>Data</th>
+        <th>Descrição</th>
+        <th>Categoria</th>
+        <th>Valor</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+
+    <tbody class="corpo-tabela">
+      @for (despesa of despesas(); track despesa.id) {
+      <tr>
+        <td>{{ despesa.data | date: 'dd/MM/yyyy'}}</td>
+        <td>{{ despesa.descricao }}</td>
+        <td>{{ despesa.categoriaNome }}</td>
+        <td>{{ despesa.valor | currency: 'BRL'}}</td>
+        <td>
+          <button (click)="deletarDespesa(despesa.id)" class="btn-secundario">
+            Excluir
+          </button>
+          <button (click)="iniciarEdicao(despesa)" class="btn-terciario">
+            Editar
+          </button>
+        </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="5">Nenhuma despesa encontrada.</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="btn-proximo-anterior">
+    <button (click)="paginaAnterior()" [disabled]="paginaAtual() === 1" class="btn-primario">
+      Anterior
+    </button>
+
+    <span>Página {{ paginaAtual() }} de {{ totalPaginas() }}</span>
+
+    <button (click)="proximaPagina()" [disabled]="paginaAtual() >= totalPaginas()" class="btn-primario">
+      Próxima
+    </button>
+  </div>
+</section>

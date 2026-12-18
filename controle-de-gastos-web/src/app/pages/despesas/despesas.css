@@ -23,15 +23,6 @@
   box-sizing: border-box;
 }
 
-.btn-primario {
-  background-color: darkblue;
-  color: white;
-  padding: 8px 16px;
-  border-radius: 5px;
-  border: none;
-  cursor: pointer;
-}
-
 .btn-primario:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -114,21 +105,6 @@
   padding: 4px 8px;
   cursor: pointer; /*MUDA O PONTEIRO AO PASSAR POR CIMA DO BOTÃO*/
 }
-
-.btn-secundario {
-  background-color: red;
-  color: white;
-  border-radius: 5px;
-  border: none;
-}
-
-.btn-terciario {
-  background-color: green;
-  color: white;
-  border-radius: 5px;
-  border: none;
-}
-
 
 .btn-proximo-anterior {
   display: flex;

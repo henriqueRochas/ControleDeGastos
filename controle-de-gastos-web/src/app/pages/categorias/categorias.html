@@ -1,1 +1,39 @@
-<p>categorias works!</p>
+<section>
+  <form (ngSubmit)="salvarCategoria()" class="formulario-categoria">
+    <h4>Cadastro de Categorias</h4>
+    <input type="text" name="nome" placeholder="Categoria" [(ngModel)]="novaCategoria.nome" />
+    <button type="submit" class="btn-primario">Salvar</button>
+  </form>
+  <div class="mensagens">
+    @if(mensagemSucesso() !== ''){
+    <p class="mensagem-sucesso">{{mensagemSucesso()}}</p>
+    }
+
+    @if(mensagemErro() !== ''){
+    <p class="mensagem-erro">{{mensagemErro()}}</p>
+    }
+  </div>
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody class="corpo-tabela">
+      @for (categoria of categorias(); track categoria.id) {
+      <tr>
+        <td>{{ categoria.nome }}</td>
+        <td>
+          <button (click)="deletarCategoria(categoria.id)" class="btn-secundario">Excluir</button>
+          <button (click)="iniciarEdicao(categoria)" class="btn-terciario">Editar</button>
+        </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="5">Nenhuma categoria encontrada.</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</section>

@@ -36,6 +36,7 @@ export class Despesas implements OnInit {
   mesFiltro: number | null = null;
   anoFiltro: number | null = null;
   descricaoFiltro: string = '';
+
   ngOnInit(): void {
     this.carregarDespesas();
     this.carregarCategorias();
@@ -114,7 +115,7 @@ export class Despesas implements OnInit {
             descricao: '',
             valor: 0,
             data: '',
-            categoriaId: 0,
+            categoriaId: 0
           }
 
           this.mensagemSucesso.set('Despesa cadastrada com sucesso!');

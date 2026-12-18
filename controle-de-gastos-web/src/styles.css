@@ -1,3 +1,26 @@
 body {
   font-family: Calibri, sans-serif;
 }
+
+.btn-primario {
+  background-color: darkblue;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+}
+
+.btn-secundario {
+  background-color: red;
+  color: white;
+  border-radius: 5px;
+  border: none;
+}
+
+.btn-terciario {
+  background-color: green;
+  color: white;
+  border-radius: 5px;
+  border: none;
+}

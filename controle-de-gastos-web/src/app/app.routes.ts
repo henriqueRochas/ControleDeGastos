@@ -7,4 +7,5 @@ export const routes: Routes = [
   { path: 'despesas', component: Despesas },
   { path: 'categorias', component: Categorias }
 
+
 ];

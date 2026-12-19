@@ -6,3 +6,8 @@ export interface Categoria {
 export interface CriarCategoria {
   nome: string;
 }
+
+export interface ResumoCategoria {
+  total: number;
+  quantidadeDespesas: number;
+}

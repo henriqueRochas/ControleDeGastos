@@ -11,6 +11,11 @@ body {
   cursor: pointer;
 }
 
+.btn-primario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .btn-secundario {
   background-color: red;
   color: white;

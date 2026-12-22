@@ -46,4 +46,18 @@ export class DespesaService {
     const url = `${this.apiUrl}/${id}`;
     return this.http.put<void>(url, despesa);
   }
+
+  resumo(mes?: number, ano?: number): Observable<Despesa> {
+    let url = `${this.apiUrl}?`;
+
+    if (ano !== null) {
+      url += `&ano=${ano}`;
+    }
+
+    if (mes !== null) {
+      url += `&mes=${mes}`;
+    }
+
+    return this.http.get<Despesa>(url);
+  }
 }

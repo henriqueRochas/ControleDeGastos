@@ -1,3 +1,5 @@
+import { Categoria } from "./categoria.model";
+
 export interface Despesa {
   id: number;
   descricao: string;
@@ -20,4 +22,10 @@ export interface CriarDespesa {
   valor: number;
   data: string;
   categoriaId: number;
+}
+
+export interface ResumoDespesas {
+  total: number;
+  quantidadeDespesas: number;
+  categoria: Categoria[];
 }

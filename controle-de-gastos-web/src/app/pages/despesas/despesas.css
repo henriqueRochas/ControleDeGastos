@@ -23,11 +23,6 @@
   box-sizing: border-box;
 }
 
-.btn-primario:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .mensagens {
   width: 500px;
   display: flex;

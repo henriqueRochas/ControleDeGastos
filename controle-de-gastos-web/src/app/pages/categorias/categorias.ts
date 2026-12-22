@@ -92,10 +92,12 @@ export class Categorias implements OnInit{
   deletarCategoria(id: number): void {
     this.categoriaService.deletar(id).subscribe({
       next: () => {
+        this.mensagemSucesso.set('Categoria removida com sucesso!')
         this.carregarCategorias();
       },
       error: (erro) => {
-        console.error('Erro ao deletar despesas', erro);
+        this.mensagemErro.set('Categoria não removida!');
+        console.error('Erro ao deletar categoria', erro);
       }
     });
   }

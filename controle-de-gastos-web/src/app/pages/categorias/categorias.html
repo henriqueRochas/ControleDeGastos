@@ -2,8 +2,21 @@
   <form (ngSubmit)="salvarCategoria()" class="formulario-categoria">
     <h4>Cadastro de Categorias</h4>
     <input type="text" name="nome" placeholder="Categoria" [(ngModel)]="novaCategoria.nome" />
-    <button type="submit" class="btn-primario">Salvar</button>
+
+    <button type="submit" class="btn-primario">
+      @if(idEmEdicao() !== null){
+      Atualizar
+      }@else{
+      Salvar
+      }
+    </button>
+
+    @if(idEmEdicao() !== null){
+    <button type="button" (click)="cancelarEdicao()">Cancelar</button>
+    }
+
   </form>
+
   <div class="mensagens">
     @if(mensagemSucesso() !== ''){
     <p class="mensagem-sucesso">{{mensagemSucesso()}}</p>
@@ -31,7 +44,7 @@
       </tr>
       } @empty {
       <tr>
-        <td colspan="5">Nenhuma categoria encontrada.</td>
+        <td colspan="2">Nenhuma categoria encontrada.</td>
       </tr>
       }
     </tbody>

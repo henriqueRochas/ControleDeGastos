@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Despesa, DespesasPaginadas, CriarDespesa } from '../models/despesa.model';
+import { Despesa, DespesasPaginadas, CriarDespesa, ResumoDespesas } from '../models/despesa.model';
 
 @Injectable({ //FAZ COM QUE NÃO SEJA NECESSARIO INSERIR A INJEÇÃO NO APPCONFIG E AUTOMATICAMENTE DIZ QUE A CLASSE PODE SER COMPATILHADA COM OUTRAS CLASSES
   providedIn: 'root'
@@ -47,17 +47,17 @@ export class DespesaService {
     return this.http.put<void>(url, despesa);
   }
 
-  resumo(mes?: number, ano?: number): Observable<Despesa> {
-    let url = `${this.apiUrl}?`;
+  resumo(mes: number | null = null, ano: number | null = null): Observable<ResumoDespesas> {
+    let url = `${this.apiUrl}/resumo`;
 
     if (ano !== null) {
-      url += `&ano=${ano}`;
+      url += `?ano=${ano}`;
     }
 
     if (mes !== null) {
-      url += `&mes=${mes}`;
+      url += `?mes=${mes}`;
     }
 
-    return this.http.get<Despesa>(url);
+    return this.http.get<ResumoDespesas>(url);
   }
 }

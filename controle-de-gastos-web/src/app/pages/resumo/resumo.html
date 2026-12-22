@@ -1,1 +1,23 @@
-<p>resumo works!</p>
+<main>
+  <table class="tabela-resumo">
+    <thead class="cabecalho-tabela-resumo">
+      <tr>
+        <th>Nome</th>
+        <th>Total Gasto</th>
+        <th>Quantidade de Despesas</th>
+        <th>Despesas</th>
+      </tr>
+    </thead>
+    <tbody class="corpo-tabela">
+      @for (resumo of resumoDespesa(); track resumo.id) {
+      <tr>
+        <td>{{ resumo.totalGeral }}</td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="5">Nenhuma despesa encontrada.</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</main>

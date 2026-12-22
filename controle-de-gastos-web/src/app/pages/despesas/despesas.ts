@@ -24,7 +24,6 @@ export class Despesas implements OnInit {
   mensagemErro = signal<string>('');
   mensagemSucesso = signal<string>('');
   idEmEdicao = signal<number | null>(null); // O | É EQUIVALENTE AO NULLABLE(?) DO C#
-  resumoDespesa = signal<number | null>(null);
 
   novaDespesa: CriarDespesa = {
     descricao: '',
@@ -166,16 +165,6 @@ export class Despesas implements OnInit {
     this.descricaoFiltro = '';
     this.paginaAtual.set(1);
     this.carregarDespesas();
-  }
-
-  resumo(ano?: number, mes?: number): void {
-    this.despesaService.resumo().subscribe({
-      next: (resposta) => {
-        this.carregarDespesas();
-        this.resumoDespesa.set(this.anoFiltro);
-        this.resumoDespesa.set(this.mesFiltro);
-      }
-    })
   }
 }
 

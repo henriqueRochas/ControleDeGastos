@@ -1,23 +1,40 @@
-<main>
+<section>
+  <div class="filtros">
+    <h4>Filtros Resumo</h4>
+
+    <input type="number" name="mesFiltro" placeholder="Mês" [(ngModel)]="mesFiltro" />
+    <input type="number" name="anoFiltro" placeholder="Ano" [(ngModel)]="anoFiltro" />
+
+    <button (click)="filtrar()" class="btn-primario">Filtrar</button>
+    <button (click)="limparFiltros()" class="btn-primario">Limpar Filtros</button>
+  </div>
+
+
+  @if(resumoDespesa(); as dados){
+  <p class="resumo-totais">Total Geral: {{dados.totalGeral | currency: 'BRL'}}</p>
+  <p class="resumo-totais">Quantidade de Despesas: {{dados.quantidadeDespesas}}</p>
+
   <table class="tabela-resumo">
     <thead class="cabecalho-tabela-resumo">
       <tr>
         <th>Nome</th>
-        <th>Total Gasto</th>
         <th>Quantidade de Despesas</th>
-        <th>Despesas</th>
+        <th>Total Gasto</th>
       </tr>
     </thead>
     <tbody class="corpo-tabela">
-      @for (resumo of resumoDespesa(); track resumo.id) {
+      @for (resumo of dados.porCategoria; track resumo.categoriaId) {
       <tr>
-        <td>{{ resumo.totalGeral }}</td>
+        <td>{{ resumo.categoriaNome }}</td>
+        <td>{{ resumo.quantidadeDespesas }}</td>
+        <td>{{ resumo.total | currency: 'BRL' }}</td>
       </tr>
       } @empty {
       <tr>
-        <td colspan="5">Nenhuma despesa encontrada.</td>
+        <td colspan="3">Nenhuma despesa encontrada.</td>
       </tr>
       }
     </tbody>
   </table>
-</main>
+  }
+</section>

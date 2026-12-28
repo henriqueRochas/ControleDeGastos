@@ -30,7 +30,7 @@ export interface ResumoDespesas {
   };
 
 export interface ResumoCategoria {
-  categoriaid: number;
+  categoriaId: number;
   categoriaNome: string;
   total: number;
   quantidadeDespesas: number;

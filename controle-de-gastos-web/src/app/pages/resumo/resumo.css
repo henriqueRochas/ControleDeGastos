@@ -1,0 +1,63 @@
+.filtros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.filtros h4 {
+  grid-column: span 2;
+  text-align: center;
+}
+
+.filtros input {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.resumo-totais{
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 10px;
+}
+
+.tabela-resumo {
+  width: 100%;
+  max-width: 800px; /* LARGA PRA CABER AS 5 COLUNAS */
+  margin: 20px auto; /* CENTRALIZA A TABELA NA TELA */
+  border-collapse: collapse; /* JUNTAS AS BORDAS */
+}
+
+  .tabela-resumo th,
+  .tabela-resumo td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd; /* LINHA PARA DIVIDIR*/
+  }
+
+.cabecalho-tabela-resumo th {
+  background-color: #f4f4f4;
+  font-size: 16px;
+  color: #333;
+}
+
+/* ALTER AS CORES DAS LINHAS */
+.corpo-tabela tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+
+.corpo-tabela tr:hover {
+  background-color: #f1f1f1;
+}
+
+/* ESPAÇO ENTRO OS BOTÕES */
+.corpo-tabela td button {
+  margin-right: 5px;
+  padding: 4px 8px;
+  cursor: pointer; /*MUDA O PONTEIRO AO PASSAR POR CIMA DO BOTÃO*/
+}

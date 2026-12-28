@@ -51,11 +51,11 @@ export class DespesaService {
     let url = `${this.apiUrl}/resumo`;
 
     if (ano !== null) {
-      url += `?ano=${ano}`;
+      url += `&ano=${ano}`;
     }
 
     if (mes !== null) {
-      url += `?mes=${mes}`;
+      url += `&mes=${mes}`;
     }
 
     return this.http.get<ResumoDespesas>(url);
